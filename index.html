@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docker Essentials — Day 1 Live Session | DevOps & Containerization Bootcamp</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Bricolage Grotesque (Display), DM Sans (Body), Fira Code (Code/Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fira+Code:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"DM Sans"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          },
+          colors: {
+            docker: {
+              sky: '#0DB7ED',
+              blue: '#1D4ED8',
+              deep: '#0F172A',
+              ice: '#F0F5FA',
+            },
+          },
+          boxShadow: {
+            slide: '0 20px 50px -12px rgba(15, 23, 42, 0.08), 0 4px 16px -2px rgba(13, 183, 237, 0.06)',
+            card: '0 8px 24px -4px rgba(15, 23, 42, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f0f5fa;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(13, 183, 237, 0.09) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Smooth slide entry animation */
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.995);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .slide-animate {
+      animation: slideFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle pulse for pointer arrow on correct option */
+    @keyframes bounceLeft {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(-5px);
+      }
+    }
+
+    .animate-point-left {
+      animation: bounceLeft 1s infinite ease-in-out;
+    }
+
+    /* Animated SVG dashed flow */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .svg-flow {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    /* Custom clean scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col justify-between selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- TOP NAVIGATION BAR (Optimized for Google Meet Screen Sharing) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand & Session Pill -->
+      <div class="flex items-center gap-3">
+        <button
+          onclick="goToSlide(0)"
+          class="flex items-center gap-2.5 text-left group focus:outline-none"
+          title="Back to Title Slide"
+        >
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/25 group-hover:scale-105 transition-transform">
+            <!-- Container Box Icon -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">Docker Essentials</span>
+              <span class="hidden sm:inline-block font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200">
+                Day 1 Live Session
+              </span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center Quick Section Switcher -->
+      <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-semibold">
+        <button
+          onclick="goToSlide(1)"
+          id="nav-tab-concepts"
+          class="px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900"
+        >
+          Part 1: Slides (1–5)
+        </button>
+        <button
+          onclick="goToSlide(6)"
+          id="nav-tab-summary"
+          class="px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900"
+        >
+          Part 2: Summary
+        </button>
+        <button
+          onclick="goToSlide(7)"
+          id="nav-tab-quiz"
+          class="px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900"
+        >
+          Part 3: Interview Quiz (15 Qs)
+        </button>
+      </div>
+
+      <!-- Right Controls: Slide Drawer, Trainer Key, Fullscreen -->
+      <div class="flex items-center gap-2">
+        <button
+          onclick="toggleSlideDrawer()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition"
+          title="View All Slides"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span class="hidden sm:inline">Slides</span>
+          <span id="header-slide-counter" class="font-mono text-xs bg-white px-1.5 py-0.5 rounded-md border border-slate-200 text-slate-800">1 / 22</span>
+        </button>
+
+        <button
+          onclick="toggleTrainerModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition"
+          title="Open Trainer Answer Key"
+        >
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span class="hidden sm:inline">Trainer Key</span>
+        </button>
+
+        <button
+          onclick="toggleFullScreen()"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition"
+          title="Toggle Fullscreen for Google Meet"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Progress Bar -->
+    <div class="w-full h-1 bg-slate-200/70">
+      <div
+        id="top-progress-bar"
+        class="h-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 transition-all duration-300"
+        style="width: 4.5%"
+      ></div>
+    </div>
+  </header>
+
+  <!-- MAIN PRESENTATION CANVAS -->
+  <main class="flex-1 flex items-center justify-center px-3 sm:px-6 py-4 sm:py-6">
+    <div
+      id="slide-stage"
+      class="w-full max-w-6xl bg-white rounded-3xl border border-slate-200/90 shadow-slide p-5 sm:p-8 lg:p-10 min-h-[540px] flex flex-col justify-between relative overflow-hidden"
+    >
+      <!-- Dynamic Slide Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- BOTTOM PRESENTATION CONTROLS -->
+  <footer class="sticky bottom-0 z-20 bg-white/90 backdrop-blur-md border-t border-slate-200/80 py-3 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button
+        id="btn-prev"
+        onclick="prevSlide()"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 disabled:opacity-40 disabled:pointer-events-none transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <!-- Center Slide Title Indicator & Keyboard Hint -->
+      <div class="flex flex-col items-center text-center">
+        <span id="footer-slide-title" class="text-xs sm:text-sm font-bold text-slate-800 truncate max-w-[200px] sm:max-w-md">
+          Cover: Day 1 DevOps & Docker Foundations
+        </span>
+        <span class="hidden sm:inline-block text-[11px] text-slate-400 font-mono">
+          Use ← → Arrow Keys to Navigate • Click Options in Quiz to Reveal Answers
+        </span>
+      </div>
+
+      <button
+        id="btn-next"
+        onclick="nextSlide()"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-md shadow-blue-500/20 disabled:opacity-40 disabled:pointer-events-none transition"
+      >
+        <span id="btn-next-label">Next Slide</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- SLIDE OVERVIEW DRAWER MODAL -->
+  <div
+    id="slide-drawer-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+    onclick="if(event.target === this) toggleSlideDrawer()"
+  >
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Presentation Navigator</h3>
+          <p class="text-xs text-slate-500">Jump directly to any lesson slide or interview question</p>
+        </div>
+        <button
+          onclick="toggleSlideDrawer()"
+          class="p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="slide-drawer-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINER ANSWER KEY MODAL -->
+  <div
+    id="trainer-key-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+    onclick="if(event.target === this) toggleTrainerModal()"
+  >
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-amber-50/80">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-mono text-xs font-bold">TRAINER USE</span>
+          <h3 class="font-display font-bold text-lg text-slate-900">Day 1 Interview Assessment — Answer Key</h3>
+        </div>
+        <button
+          onclick="toggleTrainerModal()"
+          class="p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- Evaluation Guide -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="font-mono text-xs font-bold text-emerald-700">13 – 15 CORRECT</div>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">Interview Ready</div>
+            <div class="text-xs text-slate-600">Strong architectural & practical grasp</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+            <div class="font-mono text-xs font-bold text-sky-700">10 – 12 CORRECT</div>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">Good Foundation</div>
+            <div class="text-xs text-slate-600">Review kernel sharing & multi-selects</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="font-mono text-xs font-bold text-amber-700">BELOW 10</div>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">Needs Revision</div>
+            <div class="text-xs text-slate-600">Revisit Slides 2–5 before Day 2</div>
+          </div>
+        </div>
+
+        <!-- Complete Answer Table -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 font-mono text-xs uppercase">
+                <th class="py-2.5 px-4 border-b border-slate-200">Q#</th>
+                <th class="py-2.5 px-4 border-b border-slate-200">Level</th>
+                <th class="py-2.5 px-4 border-b border-slate-200">Correct Answer</th>
+                <th class="py-2.5 px-4 border-b border-slate-200">Core Concept</th>
+              </tr>
+            </thead>
+            <tbody id="trainer-key-tbody" class="divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT PRESENTATION & QUIZ ENGINE -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE DATA MODEL (7 LESSON SLIDES + 15 INTERACTIVE QUIZ QUESTIONS)
+    // =========================================================================
+
+    const quizQuestions = [
+      {
+        num: 1,
+        level: 'Easy',
+        section: 'Section A – Easy Level',
+        question: 'What is the primary purpose of Docker?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'Designing user interfaces' },
+          { key: 'B', text: 'Managing programming languages' },
+          { key: 'C', text: 'Building and running applications in containers' },
+          { key: 'D', text: 'Creating database tables' },
+        ],
+        correct: ['C'],
+        concept: 'Docker Purpose',
+        explanation:
+          'Docker is an open-source containerization platform designed to build, package, distribute, and run applications reliably inside isolated containers.',
+      },
+      {
+        num: 2,
+        level: 'Easy',
+        section: 'Section A – Easy Level',
+        question: 'What is a Docker image?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'A running application' },
+          { key: 'B', text: 'A physical server' },
+          { key: 'C', text: 'A read-only template for creating containers' },
+          { key: 'D', text: 'A network connection' },
+        ],
+        correct: ['C'],
+        concept: 'Docker Image',
+        explanation:
+          'A Docker image is an immutable, read-only blueprint containing application code, runtime, libraries, and dependencies used to create containers.',
+      },
+      {
+        num: 3,
+        level: 'Easy',
+        section: 'Section A – Easy Level',
+        question: 'Which Docker component is used to store and share container images?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'Docker Hub' },
+          { key: 'B', text: 'Docker Client' },
+          { key: 'C', text: 'Docker Container' },
+          { key: 'D', text: 'Hypervisor' },
+        ],
+        correct: ['A'],
+        concept: 'Docker Hub Registry',
+        explanation:
+          'Docker Hub is a cloud-based container registry where teams store, version, push, and pull container images.',
+      },
+      {
+        num: 4,
+        level: 'Easy',
+        section: 'Section A – Easy Level',
+        question: 'What does a Docker container represent?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'A physical computer' },
+          { key: 'B', text: 'A virtual machine with its own guest OS' },
+          { key: 'C', text: 'An image storage website' },
+          { key: 'D', text: 'A runnable instance of an image' },
+        ],
+        correct: ['D'],
+        concept: 'Docker Container',
+        explanation:
+          'When a Docker image is executed, it becomes a live, isolated, runnable instance known as a Docker container.',
+      },
+      {
+        num: 5,
+        level: 'Easy',
+        section: 'Section A – Easy Level',
+        question: 'What does the term DevOps combine?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'Database and Networking' },
+          { key: 'B', text: 'Development and Operations' },
+          { key: 'C', text: 'Design and Testing' },
+          { key: 'D', text: 'Deployment and Security' },
+        ],
+        correct: ['B'],
+        concept: 'DevOps Definition',
+        explanation:
+          'DevOps combines Software Development (Dev) and IT Operations (Ops) to improve collaboration and automate building, testing, and deployment.',
+      },
+      {
+        num: 6,
+        level: 'Medium',
+        section: 'Section B – Medium Level',
+        question:
+          "Your Node.js application works on your laptop but fails on your teammate's laptop because the required Node.js version and dependencies differ. What is the most relevant Docker benefit?",
+        multi: false,
+        options: [
+          { key: 'A', text: 'Automatic source code generation' },
+          { key: 'B', text: 'Automatic error correction' },
+          { key: 'C', text: 'Consistent packaged application environment' },
+          { key: 'D', text: 'Automatic database optimization' },
+        ],
+        correct: ['C'],
+        concept: 'Environment Consistency',
+        explanation:
+          'Docker solves the classic "works on my laptop" problem by packaging the exact Node.js runtime and dependencies together into a portable container.',
+      },
+      {
+        num: 7,
+        level: 'Medium',
+        section: 'Section B – Medium Level',
+        question:
+          'A company needs Ubuntu and Windows Server to run as separate operating systems on one physical machine. Which technology is most suitable?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'Containerization alone' },
+          { key: 'B', text: 'Docker image layering' },
+          { key: 'C', text: 'Docker Hub' },
+          { key: 'D', text: 'Virtualization' },
+        ],
+        correct: ['D'],
+        concept: 'Virtualization vs Containers',
+        explanation:
+          'Virtualization uses a hypervisor to run completely independent Guest Operating Systems (like Ubuntu and Windows Server) on a single physical host.',
+      },
+      {
+        num: 8,
+        level: 'Medium',
+        section: 'Section B – Medium Level',
+        question:
+          'A developer creates three application instances from the same Docker image. How many different images are necessarily required?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'Three images' },
+          { key: 'B', text: 'One image' },
+          { key: 'C', text: 'Two images' },
+          { key: 'D', text: 'Four images' },
+        ],
+        correct: ['B'],
+        concept: '1 Image → N Containers',
+        explanation:
+          'Golden Rule: One read-only Docker image can be reused to launch multiple independent container instances.',
+      },
+      {
+        num: 9,
+        level: 'Medium',
+        section: 'Section B – Medium Level',
+        question:
+          'A team is comparing virtual machines and containers. Which statements about standard containers are correct? Select all that apply.',
+        multi: true,
+        options: [
+          { key: 'A', text: 'They share the host OS kernel.' },
+          { key: 'B', text: 'Each container requires a separate guest OS.' },
+          { key: 'C', text: 'They provide isolated application environments.' },
+          { key: 'D', text: 'They always run a complete operating system.' },
+        ],
+        correct: ['A', 'C'],
+        concept: 'Container Architecture',
+        explanation:
+          'Both A and C are correct! Containers share the host OS kernel (making them lightweight) while isolating application processes and dependencies.',
+      },
+      {
+        num: 10,
+        level: 'Medium',
+        section: 'Section B – Medium Level',
+        question: 'Docker Engine is responsible for managing images and containers.',
+        multi: false,
+        options: [
+          { key: 'A', text: 'True' },
+          { key: 'B', text: 'False' },
+        ],
+        correct: ['A'],
+        concept: 'Docker Engine Role',
+        explanation:
+          'True! Docker Engine (and its background daemon dockerd) builds, runs, and manages images, containers, networks, and volumes.',
+      },
+      {
+        num: 11,
+        level: 'Advanced',
+        section: 'Section C – Advanced Level',
+        question:
+          'A company runs 10 isolated application services on one Linux server. It wants to avoid installing a separate guest OS for every service. Which approach best meets this requirement?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'Create 10 full virtual machines.' },
+          { key: 'B', text: 'Install all services directly into one shared environment.' },
+          { key: 'C', text: 'Run the services in separate containers.' },
+          { key: 'D', text: 'Store all services in Docker Hub.' },
+        ],
+        correct: ['C'],
+        concept: 'Lightweight Isolation',
+        explanation:
+          'Running each service in its own container isolates dependencies while sharing the single host Linux kernel—saving massive CPU and RAM compared to 10 VMs.',
+      },
+      {
+        num: 12,
+        level: 'Advanced',
+        section: 'Section C – Advanced Level',
+        question:
+          'A team downloads a Docker image but has not started any container from it. What does the team currently possess?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'A running application instance' },
+          { key: 'B', text: 'A stopped container' },
+          { key: 'C', text: 'A virtual machine' },
+          { key: 'D', text: 'A reusable image template' },
+        ],
+        correct: ['D'],
+        concept: 'Image vs Container State',
+        explanation:
+          'Pulling an image only stores the read-only template locally. No container (running or stopped) exists until a container is explicitly created/run from that image.',
+      },
+      {
+        num: 13,
+        level: 'Advanced',
+        section: 'Section C – Advanced Level',
+        question:
+          'A developer uses Docker on a Linux machine. Which statement best explains how a standard Linux container runs?',
+        multi: false,
+        options: [
+          { key: 'A', text: 'It boots an independent Linux kernel.' },
+          { key: 'B', text: 'It uses the host kernel with isolated processes.' },
+          { key: 'C', text: 'It requires a separate physical server.' },
+          { key: 'D', text: 'It replaces the host operating system.' },
+        ],
+        correct: ['B'],
+        concept: 'Linux Kernel Sharing',
+        explanation:
+          'Linux containers execute as isolated user-space processes (powered by Linux namespaces and cgroups) directly sharing the host Linux kernel.',
+      },
+      {
+        num: 14,
+        level: 'Advanced',
+        section: 'Section C – Advanced Level',
+        question:
+          "A developer wants to explain Docker's working architecture during an interview. Which statements are correct? Select all that apply.",
+        multi: true,
+        options: [
+          { key: 'A', text: 'Docker Client sends requests to Docker Engine.' },
+          { key: 'B', text: 'Docker Engine manages container operations.' },
+          { key: 'C', text: 'Docker Hub executes every container directly.' },
+          { key: 'D', text: 'Docker Image is always a running process.' },
+        ],
+        correct: ['A', 'B'],
+        concept: 'Docker Client-Engine Flow',
+        explanation:
+          'Both A and B are correct! The Docker Client communicates via REST API with Docker Engine, which manages containers. Docker Hub only stores images, and images are static templates.',
+      },
+      {
+        num: 15,
+        level: 'Advanced',
+        section: 'Section C – Advanced Level',
+        question:
+          'Packaging an application in a Docker image guarantees that it will run on every operating system and hardware architecture without compatibility considerations.',
+        multi: false,
+        options: [
+          { key: 'A', text: 'True' },
+          { key: 'B', text: 'False' },
+        ],
+        correct: ['B'],
+        concept: 'OS & CPU Architecture Limits',
+        explanation:
+          'False! Containers still depend on compatible OS kernels (Linux vs. Windows containers) and CPU architectures (e.g., x86_64/amd64 vs. ARM64) unless multi-architecture images are built.',
+      },
+    ];
+
+    // Store user click states for each quiz question: { [qNum]: { clickedKey: 'A', isCorrect: true/false } }
+    const quizResponses = {};
+    let currentSlideIndex = 0;
+
+    // =========================================================================
+    // 2. PICTORIAL SVG & LESSON SLIDE TEMPLATES (SLIDES 0 TO 6)
+    // =========================================================================
+
+    const lessonSlides = [
+      // SLIDE 0: COVER SLIDE
+      {
+        id: 0,
+        shortTitle: 'Cover: Day 1 Overview',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <!-- Left Hero Copy -->
+              <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 font-mono text-xs font-bold tracking-wide">
+                  <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+                  DEVOPS &amp; CONTAINERIZATION BOOTCAMP • DAY 1
+                </div>
+
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 leading-[1.1] tracking-tight">
+                  Day 1: DevOps &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-700">Docker Foundations</span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                  From <span class="font-mono text-sm font-semibold bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200">"Works on my laptop!"</span> to consistent, lightweight, portable containers.
+                </p>
+
+                <!-- Session Roadmap Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <button onclick="goToSlide(1)" class="text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 transition group">
+                    <div class="font-mono text-[11px] font-bold text-sky-600">PART 01 • SLIDES 1–5</div>
+                    <div class="font-display font-bold text-slate-900 text-sm mt-0.5 group-hover:text-blue-700">Core Concepts</div>
+                    <div class="text-xs text-slate-500 mt-0.5">DevOps, VMs vs Containers, Architecture</div>
+                  </button>
+                  <button onclick="goToSlide(6)" class="text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition group">
+                    <div class="font-mono text-[11px] font-bold text-indigo-600">PART 02 • SLIDE 6</div>
+                    <div class="font-display font-bold text-slate-900 text-sm mt-0.5 group-hover:text-indigo-700">Day 1 Summary</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Recap &amp; Key Takeaway</div>
+                  </button>
+                  <button onclick="goToSlide(7)" class="text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition group">
+                    <div class="font-mono text-[11px] font-bold text-emerald-600">PART 03 • 15 Qs</div>
+                    <div class="font-display font-bold text-slate-900 text-sm mt-0.5 group-hover:text-emerald-700">Interview Quiz</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Easy, Medium &amp; Advanced Q&amp;A</div>
+                  </button>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                  <button
+                    onclick="goToSlide(1)"
+                    class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl font-display font-bold text-base bg-gradient-to-r from-sky-500 to-blue-700 hover:from-sky-600 hover:to-blue-800 text-white shadow-lg shadow-blue-600/25 transition transform hover:-translate-y-0.5"
+                  >
+                    <span>Start Live Class</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </button>
+                  <button
+                    onclick="goToSlide(7)"
+                    class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-sm bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition"
+                  >
+                    <span>Jump to Q&amp;A Quiz</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Pictorial Hero SVG -->
+              <div class="lg:col-span-5 flex justify-center">
+                <div class="w-full max-w-md bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 rounded-3xl border border-sky-200/80 p-5 shadow-inner">
+                  <svg viewBox="0 0 400 330" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Decorative Grid Dots -->
+                    <circle cx="40" cy="40" r="3" fill="#BAE6FD" />
+                    <circle cx="60" cy="40" r="3" fill="#BAE6FD" />
+                    <circle cx="80" cy="40" r="3" fill="#BAE6FD" />
+                    <circle cx="340" cy="290" r="4" fill="#C7D2FE" />
+                    <circle cx="360" cy="290" r="4" fill="#C7D2FE" />
+
+                    <!-- Cloud Backdrop -->
+                    <path d="M105 95C105 70 125 50 150 50C169 50 185 61 192 77C198 73 206 70 215 70C237 70 255 88 255 110C255 112 255 114 254 116C272 120 285 136 285 155C285 177 267 195 245 195H115C90 195 70 175 70 150C70 128 85 110 105 106V95Z" fill="#FFFFFF" stroke="#0DB7ED" stroke-width="2.5" />
+
+                    <!-- Stylized Docker Whale & Containers Inside Cloud -->
+                    <!-- Container Blocks -->
+                    <rect x="132" y="92" width="24" height="20" rx="3" fill="#0DB7ED" />
+                    <rect x="160" y="92" width="24" height="20" rx="3" fill="#38BDF8" />
+                    <rect x="188" y="92" width="24" height="20" rx="3" fill="#0284C7" />
+                    <rect x="160" y="68" width="24" height="20" rx="3" fill="#6366F1" />
+                    <rect x="188" y="68" width="24" height="20" rx="3" fill="#0DB7ED" />
+
+                    <!-- Whale Body -->
+                    <path d="M118 118H232C232 148 210 168 175 168C140 168 118 148 118 118Z" fill="#0284C7" />
+                    <path d="M232 126C245 124 254 115 256 105C262 115 260 130 248 138C242 142 235 142 230 140" fill="#0284C7" />
+                    <circle cx="142" cy="136" r="4" fill="#FFFFFF" />
+                    <path d="M148 150C162 156 184 156 198 148" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round" />
+
+                    <!-- Animated Flow Arrows to Environments -->
+                    <path d="M145 198L95 235" stroke="#0DB7ED" stroke-width="3" class="svg-flow" />
+                    <path d="M200 198V235" stroke="#6366F1" stroke-width="3" class="svg-flow" />
+                    <path d="M255 198L305 235" stroke="#10B981" stroke-width="3" class="svg-flow" />
+
+                    <!-- 3 Consistent Target Nodes -->
+                    <g transform="translate(45, 240)">
+                      <rect width="90" height="54" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+                      <text x="45" y="24" text-anchor="middle" fill="#0F172A" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">DEV LAPTOP</text>
+                      <rect x="20" y="32" width="50" height="14" rx="4" fill="#DCFCE7" />
+                      <text x="45" y="42" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-weight="700" font-size="9">RUNS ✓</text>
+                    </g>
+
+                    <g transform="translate(155, 240)">
+                      <rect width="90" height="54" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+                      <text x="45" y="24" text-anchor="middle" fill="#0F172A" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">TESTING QA</text>
+                      <rect x="20" y="32" width="50" height="14" rx="4" fill="#DCFCE7" />
+                      <text x="45" y="42" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-weight="700" font-size="9">RUNS ✓</text>
+                    </g>
+
+                    <g transform="translate(265, 240)">
+                      <rect width="90" height="54" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+                      <text x="45" y="24" text-anchor="middle" fill="#0F172A" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">PROD CLOUD</text>
+                      <rect x="20" y="32" width="50" height="14" rx="4" fill="#DCFCE7" />
+                      <text x="45" y="42" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-weight="700" font-size="9">RUNS ✓</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+
+      // SLIDE 1: INTRODUCTION TO DEVOPS
+      {
+        id: 1,
+        shortTitle: 'Slide 1: Introduction to DevOps',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-between gap-6">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Slide 01 • Part 1: Foundations
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mt-2">
+                  Introduction to DevOps
+                </h2>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs font-semibold text-slate-600">
+                DEV + OPS = FASTER DELIVERY
+              </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Left Precise Points -->
+              <div class="lg:col-span-6 space-y-4">
+                <h3 class="font-display font-bold text-lg text-slate-800">What is DevOps?</h3>
+                <ul class="space-y-3">
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                    <span class="w-6 h-6 rounded-lg bg-sky-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <span class="text-sm sm:text-base text-slate-700"><strong class="text-slate-900">DevOps</strong> combines <strong class="text-sky-700">Development (Dev)</strong> and <strong class="text-indigo-700">Operations (Ops)</strong>.</span>
+                  </li>
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                    <span class="w-6 h-6 rounded-lg bg-sky-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <span class="text-sm sm:text-base text-slate-700">Improves <strong class="text-slate-900">collaboration</strong> between developers and IT operations teams.</span>
+                  </li>
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                    <span class="w-6 h-6 rounded-lg bg-sky-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <span class="text-sm sm:text-base text-slate-700">Helps <strong class="text-slate-900">automate</strong> software building, testing, and deployment.</span>
+                  </li>
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                    <span class="w-6 h-6 rounded-lg bg-sky-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <span class="text-sm sm:text-base text-slate-700"><strong class="text-slate-900">Reduces manual work</strong> and eliminates delivery delays.</span>
+                  </li>
+                  <li class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                    <span class="w-6 h-6 rounded-lg bg-sky-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                    <span class="text-sm sm:text-base text-slate-700">Encourages <strong class="text-slate-900">Continuous Integration (CI)</strong> and <strong class="text-slate-900">Continuous Delivery (CD)</strong>.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Right Pictorial Pipeline Diagram + Real-World Example -->
+              <div class="lg:col-span-6 space-y-4">
+                <div class="bg-gradient-to-br from-slate-50 to-sky-50/70 rounded-3xl border border-slate-200 p-5">
+                  <div class="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">
+                    Pictorial View: Continuous DevOps Lifecycle
+                  </div>
+                  <svg viewBox="0 0 460 235" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Infinity Loop / Continuous Pipeline -->
+                    <path d="M135 65C90 65 60 95 60 125C60 155 90 185 135 185C175 185 205 145 230 125C255 105 285 65 325 65C370 65 400 95 400 125C400 155 370 185 325 185C285 185 255 145 230 125C205 105 175 65 135 65Z" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round" />
+                    <path d="M135 65C90 65 60 95 60 125C60 155 90 185 135 185C175 185 205 145 230 125C255 105 285 65 325 65C370 65 400 95 400 125C400 155 370 185 325 185C285 185 255 145 230 125C205 105 175 65 135 65Z" stroke="url(#devopsGrad)" stroke-width="6" class="svg-flow" />
+
+                    <defs>
+                      <linearGradient id="devopsGrad" x1="60" y1="125" x2="400" y2="125" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#0DB7ED" />
+                        <stop offset="0.5" stop-color="#6366F1" />
+                        <stop offset="1" stop-color="#10B981" />
+                      </linearGradient>
+                    </defs>
+
+                    <!-- Left Loop Label: DEV -->
+                    <rect x="85" y="107" width="84" height="36" rx="10" fill="#0DB7ED" />
+                    <text x="127" y="129" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="14">DEV TEAM</text>
+
+                    <!-- Right Loop Label: OPS -->
+                    <rect x="291" y="107" width="84" height="36" rx="10" fill="#4F46E5" />
+                    <text x="333" y="129" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="14">OPS TEAM</text>
+
+                    <!-- Stage Badges Around Loop -->
+                    <g transform="translate(42, 30)">
+                      <rect width="88" height="28" rx="8" fill="#FFFFFF" stroke="#0DB7ED" stroke-width="2" />
+                      <text x="44" y="18" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-weight="700" font-size="10">1. CODE</text>
+                    </g>
+                    <g transform="translate(42, 192)">
+                      <rect width="104" height="28" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2" />
+                      <text x="52" y="18" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-weight="700" font-size="10">2. BUILD &amp; TEST</text>
+                    </g>
+                    <g transform="translate(310, 30)">
+                      <rect width="104" height="28" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="2" />
+                      <text x="52" y="18" text-anchor="middle" fill="#4338CA" font-family="Fira Code, monospace" font-weight="700" font-size="10">3. DEPLOY (CD)</text>
+                    </g>
+                    <g transform="translate(310, 192)">
+                      <rect width="104" height="28" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="2" />
+                      <text x="52" y="18" text-anchor="middle" fill="#047857" font-family="Fira Code, monospace" font-weight="700" font-size="10">4. MONITOR</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Real-world Example Card -->
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold shrink-0">
+                    💡
+                  </div>
+                  <div>
+                    <div class="font-display font-bold text-sm text-sky-950">Real-World Workflow Example</div>
+                    <p class="text-xs sm:text-sm text-sky-900 mt-0.5 leading-relaxed">
+                      <strong>Developers</strong> build an application → <strong>Testers</strong> verify it automatically → <strong>Operations teams</strong> deploy it reliably for end users.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+
+      // SLIDE 2: WHY DO WE NEED DOCKER?
+      {
+        id: 2,
+        shortTitle: 'Slide 2: Why Do We Need Docker?',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-between gap-5">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+                  Slide 02 • The Problem &amp; Solution
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mt-2">
+                  Why Do We Need Docker?
+                </h2>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-rose-50 border border-rose-200 font-mono text-xs font-bold text-rose-700">
+                "Works on my laptop, but not on yours!"
+              </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <!-- Left Points -->
+              <div class="lg:col-span-5 space-y-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div class="font-bold text-slate-900 text-sm">1. Environment Dependency</div>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Applications rely on specific runtimes, OS settings, and configurations.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div class="font-bold text-slate-900 text-sm">2. Version Mismatches</div>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Different machines often have incompatible software or library versions.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <div class="font-bold text-slate-900 text-sm">3. Missing Libraries Break Execution</div>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">A single missing dependency causes sudden runtime crashes across servers.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="font-bold text-emerald-950 text-sm">4. The Docker Fix</div>
+                  <p class="text-xs sm:text-sm text-emerald-900 mt-0.5">Docker packages the <strong>application + all required dependencies</strong> into one self-contained unit.</p>
+                </div>
+              </div>
+
+              <!-- Right Pictorial Before vs After SVG + Node.js Example -->
+              <div class="lg:col-span-7 space-y-4">
+                <div class="bg-slate-50 rounded-3xl border border-slate-200 p-4 sm:p-5">
+                  <svg viewBox="0 0 540 250" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- LEFT PANEL: WITHOUT DOCKER -->
+                    <rect x="8" y="8" width="248" height="234" rx="18" fill="#FFF1F2" stroke="#FECDD3" stroke-width="2" />
+                    <text x="132" y="34" text-anchor="middle" fill="#BE123C" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="13">WITHOUT DOCKER ❌</text>
+
+                    <!-- Dev Laptop -->
+                    <rect x="26" y="50" width="212" height="68" rx="12" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1.5" />
+                    <text x="40" y="73" fill="#0F172A" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">💻 Developer Laptop</text>
+                    <text x="40" y="92" fill="#475569" font-family="Fira Code, monospace" font-size="10">Node.js v20 + Libs</text>
+                    <rect x="166" y="76" width="60" height="22" rx="6" fill="#DCFCE7" />
+                    <text x="196" y="91" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-weight="700" font-size="10">WORKS ✓</text>
+
+                    <!-- Arrow Down -->
+                    <path d="M132 120V146" stroke="#F43F5E" stroke-width="2.5" stroke-dasharray="4 4" />
+                    <text x="175" y="137" fill="#E11D48" font-family="Fira Code, monospace" font-size="9" font-weight="700">Code Only</text>
+
+                    <!-- Teammate / Prod Server -->
+                    <rect x="26" y="150" width="212" height="74" rx="12" fill="#FFFFFF" stroke="#F43F5E" stroke-width="2" />
+                    <text x="40" y="173" fill="#0F172A" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">🖥️ Teammate / Server</text>
+                    <text x="40" y="192" fill="#E11D48" font-family="Fira Code, monospace" font-size="10">Node.js v14 (Mismatch!)</text>
+                    <rect x="166" y="182" width="60" height="22" rx="6" fill="#FEE2E2" />
+                    <text x="196" y="197" text-anchor="middle" fill="#B91C1C" font-family="Fira Code, monospace" font-weight="700" font-size="10">CRASH ✗</text>
+
+                    <!-- RIGHT PANEL: WITH DOCKER -->
+                    <rect x="284" y="8" width="248" height="234" rx="18" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="2" />
+                    <text x="408" y="34" text-anchor="middle" fill="#0369A1" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="13">WITH DOCKER ✅</text>
+
+                    <!-- Sealed Docker Container Box -->
+                    <rect x="304" y="48" width="208" height="82" rx="14" fill="#0284C7" />
+                    <text x="408" y="70" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">🐳 DOCKER CONTAINER</text>
+                    <rect x="318" y="80" width="180" height="38" rx="8" fill="#E0F2FE" />
+                    <text x="408" y="97" text-anchor="middle" fill="#0F172A" font-family="Fira Code, monospace" font-weight="700" font-size="10">App Code + Node.js 20</text>
+                    <text x="408" y="111" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-size="9">+ All Required Dependencies</text>
+
+                    <!-- Arrow Down -->
+                    <path d="M408 132V154" stroke="#0EA5E9" stroke-width="3" class="svg-flow" />
+
+                    <!-- Runs Everywhere -->
+                    <rect x="304" y="158" width="208" height="66" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2" />
+                    <text x="408" y="181" text-anchor="middle" fill="#0F172A" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">Laptop • QA • Cloud Server</text>
+                    <rect x="338" y="191" width="140" height="22" rx="6" fill="#DCFCE7" />
+                    <text x="408" y="206" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-weight="700" font-size="10">IDENTICAL RUN ✓</text>
+                  </svg>
+                </div>
+
+                <!-- Node.js Example Box -->
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                  <span class="text-xl">⚡</span>
+                  <p class="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                    <strong>Practical Scenario:</strong> A Node.js app built on <strong>Node.js 20</strong> fails on another computer running an older version or missing npm libraries. Docker ships the exact Node.js 20 environment inside the container.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+
+      // SLIDE 3: VIRTUALIZATION VS CONTAINERIZATION
+      {
+        id: 3,
+        shortTitle: 'Slide 3: Virtualization vs Containerization',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-between gap-5">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+                  Slide 03 • Core Architecture Comparison
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mt-2">
+                  Virtualization vs Containerization
+                </h2>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-slate-100 font-mono text-xs font-semibold text-slate-700">
+                Guest OS per VM vs Shared Host Kernel
+              </div>
+            </div>
+
+            <!-- 3-Column Layout: VM Card | Visual Stack SVG | Container Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <!-- Left Card: Virtualization -->
+              <div class="lg:col-span-4 rounded-3xl bg-amber-50/70 border border-amber-200 p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-mono text-xs font-bold">VIRTUAL MACHINES</span>
+                    <span class="text-xs font-mono text-amber-800 font-semibold">Heavyweight</span>
+                  </div>
+                  <h3 class="font-display font-bold text-xl text-slate-900 mt-3">Virtualization</h3>
+                  <ul class="mt-3 space-y-2.5 text-xs sm:text-sm text-slate-700">
+                    <li class="flex items-start gap-2"><span class="text-amber-600 font-bold">•</span> Creates multiple virtual machines on physical hardware.</li>
+                    <li class="flex items-start gap-2"><span class="text-amber-600 font-bold">•</span> Each VM runs its own full <strong>Guest Operating System</strong>.</li>
+                    <li class="flex items-start gap-2"><span class="text-amber-600 font-bold">•</span> Uses a <strong>Hypervisor</strong> to manage VMs.</li>
+                    <li class="flex items-start gap-2"><span class="text-amber-600 font-bold">•</span> Consumes more RAM, CPU &amp; disk space; slower boot.</li>
+                    <li class="flex items-start gap-2"><span class="text-amber-600 font-bold">•</span> Best when <strong>separate OS types</strong> (e.g., Linux + Windows) are required.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Center Pictorial Stack Diagram -->
+              <div class="lg:col-span-4 bg-slate-50 rounded-3xl border border-slate-200 p-4 flex flex-col justify-center">
+                <svg viewBox="0 0 340 310" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Titles -->
+                  <text x="85" y="20" text-anchor="middle" fill="#B45309" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">VM STACK</text>
+                  <text x="255" y="20" text-anchor="middle" fill="#0369A1" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">CONTAINER STACK</text>
+
+                  <!-- VM Side (Left) -->
+                  <!-- Apps -->
+                  <rect x="20" y="34" width="60" height="30" rx="6" fill="#FDE68A" stroke="#F59E0B" />
+                  <text x="50" y="53" text-anchor="middle" fill="#78350F" font-family="Fira Code, monospace" font-weight="700" font-size="9">App A</text>
+                  <rect x="90" y="34" width="60" height="30" rx="6" fill="#FDE68A" stroke="#F59E0B" />
+                  <text x="120" y="53" text-anchor="middle" fill="#78350F" font-family="Fira Code, monospace" font-weight="700" font-size="9">App B</text>
+
+                  <!-- Bins/Libs -->
+                  <rect x="20" y="68" width="60" height="26" rx="5" fill="#FEF3C7" stroke="#FBBF24" />
+                  <text x="50" y="84" text-anchor="middle" fill="#92400E" font-family="Fira Code, monospace" font-size="8">Bins/Libs</text>
+                  <rect x="90" y="68" width="60" height="26" rx="5" fill="#FEF3C7" stroke="#FBBF24" />
+                  <text x="120" y="84" text-anchor="middle" fill="#92400E" font-family="Fira Code, monospace" font-size="8">Bins/Libs</text>
+
+                  <!-- Guest OS (Heavy!) -->
+                  <rect x="20" y="98" width="60" height="48" rx="6" fill="#F59E0B" />
+                  <text x="50" y="120" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="9">Guest OS</text>
+                  <text x="50" y="133" text-anchor="middle" fill="#FEF3C7" font-family="Fira Code, monospace" font-size="7">(GBs)</text>
+
+                  <rect x="90" y="98" width="60" height="48" rx="6" fill="#F59E0B" />
+                  <text x="120" y="120" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="9">Guest OS</text>
+                  <text x="120" y="133" text-anchor="middle" fill="#FEF3C7" font-family="Fira Code, monospace" font-size="7">(GBs)</text>
+
+                  <!-- Hypervisor -->
+                  <rect x="20" y="154" width="130" height="34" rx="7" fill="#78350F" />
+                  <text x="85" y="175" text-anchor="middle" fill="#FFFFFF" font-family="Fira Code, monospace" font-weight="700" font-size="10">HYPERVISOR</text>
+
+                  <!-- Host OS + Hardware -->
+                  <rect x="20" y="194" width="130" height="36" rx="7" fill="#CBD5E1" />
+                  <text x="85" y="216" text-anchor="middle" fill="#1E293B" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="10">Host OS</text>
+                  <rect x="20" y="236" width="130" height="40" rx="8" fill="#334155" />
+                  <text x="85" y="260" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="10">Physical Server</text>
+
+                  <!-- Container Side (Right) -->
+                  <!-- Compact Containers (No Guest OS!) -->
+                  <rect x="190" y="80" width="60" height="32" rx="6" fill="#BAE6FD" stroke="#0284C7" />
+                  <text x="220" y="100" text-anchor="middle" fill="#0C4A6E" font-family="Fira Code, monospace" font-weight="700" font-size="9">App A</text>
+                  <rect x="260" y="80" width="60" height="32" rx="6" fill="#BAE6FD" stroke="#0284C7" />
+                  <text x="290" y="100" text-anchor="middle" fill="#0C4A6E" font-family="Fira Code, monospace" font-weight="700" font-size="9">App B</text>
+
+                  <rect x="190" y="116" width="60" height="30" rx="5" fill="#E0F2FE" stroke="#38BDF8" />
+                  <text x="220" y="134" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-size="8">Bins/Libs</text>
+                  <rect x="260" y="116" width="60" height="30" rx="5" fill="#E0F2FE" stroke="#38BDF8" />
+                  <text x="290" y="134" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-size="8">Bins/Libs</text>
+
+                  <!-- Docker Engine -->
+                  <rect x="190" y="154" width="130" height="34" rx="7" fill="#0284C7" />
+                  <text x="255" y="175" text-anchor="middle" fill="#FFFFFF" font-family="Fira Code, monospace" font-weight="700" font-size="10">DOCKER ENGINE</text>
+
+                  <!-- Shared Host Kernel -->
+                  <rect x="190" y="194" width="130" height="36" rx="7" fill="#0EA5E9" />
+                  <text x="255" y="216" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="10">Shared Host Kernel</text>
+
+                  <!-- Physical Server -->
+                  <rect x="190" y="236" width="130" height="40" rx="8" fill="#334155" />
+                  <text x="255" y="260" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="10">Physical Server</text>
+
+                  <!-- Caption -->
+                  <text x="170" y="298" text-anchor="middle" fill="#475569" font-family="DM Sans, sans-serif" font-weight="600" font-size="10">
+                    Containers eliminate Guest OS overhead!
+                  </text>
+                </svg>
+              </div>
+
+              <!-- Right Card: Containerization -->
+              <div class="lg:col-span-4 rounded-3xl bg-sky-50/80 border border-sky-200 p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-mono text-xs font-bold">CONTAINERS</span>
+                    <span class="text-xs font-mono text-sky-800 font-semibold">Lightweight</span>
+                  </div>
+                  <h3 class="font-display font-bold text-xl text-slate-900 mt-3">Containerization</h3>
+                  <ul class="mt-3 space-y-2.5 text-xs sm:text-sm text-slate-700">
+                    <li class="flex items-start gap-2"><span class="text-sky-600 font-bold">•</span> Runs applications in isolated containers.</li>
+                    <li class="flex items-start gap-2"><span class="text-sky-600 font-bold">•</span> Containers <strong>share the Host OS kernel</strong>.</li>
+                    <li class="flex items-start gap-2"><span class="text-sky-600 font-bold">•</span> Packages applications with required dependencies.</li>
+                    <li class="flex items-start gap-2"><span class="text-sky-600 font-bold">•</span> Generally lightweight (MBs) and starts in seconds.</li>
+                    <li class="flex items-start gap-2"><span class="text-sky-600 font-bold">•</span> Best for running &amp; deploying apps consistently.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+
+      // SLIDE 4: INTRODUCTION TO DOCKER
+      {
+        id: 4,
+        shortTitle: 'Slide 4: Introduction to Docker',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-between gap-5">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
+                  Slide 04 • Core Building Blocks
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mt-2">
+                  Introduction to Docker
+                </h2>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-sky-50 border border-sky-200 font-mono text-xs font-bold text-sky-800">
+                5 Essential Docker Components
+              </div>
+            </div>
+
+            <!-- Definition Banner -->
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-md">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Definition</div>
+              <p class="font-display font-bold text-base sm:text-xl mt-0.5">
+                Docker is an open-source platform for building, packaging, distributing, and running applications using containers.
+              </p>
+            </div>
+
+            <!-- 5 Component Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 shadow-card transition">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-lg">⚙️</div>
+                <h3 class="font-display font-bold text-base text-slate-900 mt-3">Docker Engine</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Core runtime that builds and runs containers.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-400 shadow-card transition">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">💻</div>
+                <h3 class="font-display font-bold text-base text-slate-900 mt-3">Docker Client</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">CLI or Desktop UI allowing users to interact with Docker.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-purple-400 shadow-card transition">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-lg">📀</div>
+                <h3 class="font-display font-bold text-base text-slate-900 mt-3">Docker Image</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Read-only template used to create containers.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-emerald-400 shadow-card transition">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">📦</div>
+                <h3 class="font-display font-bold text-base text-slate-900 mt-3">Docker Container</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Runnable, isolated instance of an image.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-amber-400 shadow-card transition sm:col-span-2 lg:col-span-1">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">☁️</div>
+                <h3 class="font-display font-bold text-base text-slate-900 mt-3">Docker Hub</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Cloud registry for storing and sharing container images.</p>
+              </div>
+            </div>
+
+            <!-- Pictorial Relationship Strip -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5">
+              <svg viewBox="0 0 760 72" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="12" width="140" height="48" rx="12" fill="#EEF2FF" stroke="#6366F1" stroke-width="2" />
+                <text x="78" y="34" text-anchor="middle" fill="#312E81" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">Docker Client</text>
+                <text x="78" y="49" text-anchor="middle" fill="#4F46E5" font-family="Fira Code, monospace" font-size="9">docker run nginx</text>
+
+                <path d="M152 36H196" stroke="#0EA5E9" stroke-width="3" class="svg-flow" />
+
+                <rect x="200" y="12" width="150" height="48" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" />
+                <text x="275" y="34" text-anchor="middle" fill="#0C4A6E" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">Docker Engine</text>
+                <text x="275" y="49" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-size="9">Builds &amp; Manages</text>
+
+                <path d="M354 36H398" stroke="#8B5CF6" stroke-width="3" class="svg-flow" />
+
+                <rect x="402" y="12" width="150" height="48" rx="12" fill="#F3E8FF" stroke="#9333EA" stroke-width="2" />
+                <text x="477" y="34" text-anchor="middle" fill="#581C87" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">Docker Image</text>
+                <text x="477" y="49" text-anchor="middle" fill="#7E22CE" font-family="Fira Code, monospace" font-size="9">Read-Only Blueprint</text>
+
+                <path d="M556 36H600" stroke="#10B981" stroke-width="3" class="svg-flow" />
+
+                <rect x="604" y="12" width="148" height="48" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+                <text x="678" y="34" text-anchor="middle" fill="#14532D" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">Containers (1..N)</text>
+                <text x="678" y="49" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-size="9">Live Running Apps</text>
+              </svg>
+            </div>
+          </div>
+        `,
+      },
+
+      // SLIDE 5: DOCKER ARCHITECTURE & WORKING
+      {
+        id: 5,
+        shortTitle: 'Slide 5: Docker Architecture & Working',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-between gap-4">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                  Slide 05 • How Docker Works Under the Hood
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1.5">
+                  Docker Architecture &amp; Working
+                </h2>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 font-mono text-xs font-bold text-emerald-800">
+                Golden Rule: 1 Image → Multiple Containers
+              </div>
+            </div>
+
+            <!-- Detailed Pictorial Docker Architecture Diagram (Matching Reference Screenshot) -->
+            <div class="bg-slate-50 rounded-3xl border border-slate-200 p-3 sm:p-4">
+              <svg viewBox="0 0 780 265" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- COLUMN 1: CLIENT -->
+                <rect x="10" y="14" width="150" height="236" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2" />
+                <rect x="10" y="14" width="150" height="32" rx="14" fill="#2563EB" />
+                <text x="85" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="13">CLIENT</text>
+
+                <!-- CLI Command Boxes -->
+                <rect x="26" y="60" width="118" height="44" rx="10" fill="#EFF6FF" stroke="#BFDBFE" />
+                <text x="85" y="80" text-anchor="middle" fill="#1E3A8A" font-family="Fira Code, monospace" font-weight="700" font-size="11">&gt;_ docker build</text>
+                <text x="85" y="95" text-anchor="middle" fill="#64748B" font-family="DM Sans, sans-serif" font-size="9">Create Image</text>
+
+                <rect x="26" y="116" width="118" height="44" rx="10" fill="#EFF6FF" stroke="#BFDBFE" />
+                <text x="85" y="136" text-anchor="middle" fill="#1E3A8A" font-family="Fira Code, monospace" font-weight="700" font-size="11">&gt;_ docker pull</text>
+                <text x="85" y="151" text-anchor="middle" fill="#64748B" font-family="DM Sans, sans-serif" font-size="9">Fetch Image</text>
+
+                <rect x="26" y="172" width="118" height="44" rx="10" fill="#EFF6FF" stroke="#BFDBFE" />
+                <text x="85" y="192" text-anchor="middle" fill="#1E3A8A" font-family="Fira Code, monospace" font-weight="700" font-size="11">&gt;_ docker run</text>
+                <text x="85" y="207" text-anchor="middle" fill="#64748B" font-family="DM Sans, sans-serif" font-size="9">Start Container</text>
+
+                <!-- REST API Connector -->
+                <path d="M164 134H226" stroke="#0EA5E9" stroke-width="3.5" class="svg-flow" />
+                <rect x="166" y="114" width="58" height="18" rx="5" fill="#0284C7" />
+                <text x="195" y="126" text-anchor="middle" fill="#FFFFFF" font-family="Fira Code, monospace" font-weight="700" font-size="9">REST API</text>
+
+                <!-- COLUMN 2: DOCKER HOST -->
+                <rect x="230" y="14" width="330" height="236" rx="16" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5" />
+                <rect x="230" y="14" width="330" height="32" rx="14" fill="#0284C7" />
+                <text x="395" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="13">DOCKER HOST (DOCKER ENGINE)</text>
+
+                <!-- Docker Daemon -->
+                <rect x="246" y="56" width="150" height="44" rx="10" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5" />
+                <text x="321" y="76" text-anchor="middle" fill="#0C4A6E" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">🐳 Docker Daemon</text>
+                <text x="321" y="91" text-anchor="middle" fill="#0369A1" font-family="Fira Code, monospace" font-size="10">(dockerd)</text>
+
+                <!-- Objects Box -->
+                <rect x="246" y="108" width="150" height="86" rx="10" fill="#F8FAFC" stroke="#CBD5E1" />
+                <text x="321" y="124" text-anchor="middle" fill="#334155" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="10">DOCKER OBJECTS</text>
+                <rect x="256" y="132" width="62" height="22" rx="5" fill="#DCFCE7" />
+                <text x="287" y="146" text-anchor="middle" fill="#166534" font-family="Fira Code, monospace" font-weight="700" font-size="9">Containers</text>
+                <rect x="324" y="132" width="62" height="22" rx="5" fill="#F3E8FF" />
+                <text x="355" y="146" text-anchor="middle" fill="#6B21A8" font-family="Fira Code, monospace" font-weight="700" font-size="9">Images</text>
+                <rect x="256" y="160" width="62" height="22" rx="5" fill="#E0F2FE" />
+                <text x="287" y="174" text-anchor="middle" fill="#075985" font-family="Fira Code, monospace" font-weight="700" font-size="9">Networks</text>
+                <rect x="324" y="160" width="62" height="22" rx="5" fill="#FEF3C7" />
+                <text x="355" y="174" text-anchor="middle" fill="#92400E" font-family="Fira Code, monospace" font-weight="700" font-size="9">Volumes</text>
+
+                <!-- Image -> Container Spawn Visual -->
+                <rect x="412" y="56" width="132" height="58" rx="10" fill="#F3E8FF" stroke="#A855F7" stroke-width="1.5" />
+                <text x="478" y="78" text-anchor="middle" fill="#581C87" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">📀 Local Image</text>
+                <text x="478" y="95" text-anchor="middle" fill="#7E22CE" font-family="Fira Code, monospace" font-size="9">Read-Only Template</text>
+
+                <path d="M478 116V134" stroke="#10B981" stroke-width="2.5" class="svg-flow" />
+
+                <rect x="412" y="136" width="132" height="58" rx="10" fill="#DCFCE7" stroke="#22C55E" stroke-width="1.5" />
+                <text x="478" y="158" text-anchor="middle" fill="#14532D" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">📦 Containers</text>
+                <text x="478" y="175" text-anchor="middle" fill="#15803D" font-family="Fira Code, monospace" font-size="9">Isolated App Instances</text>
+
+                <!-- Host Operating System Footer -->
+                <rect x="246" y="202" width="298" height="38" rx="9" fill="#1E293B" />
+                <text x="395" y="219" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="11">Host Operating System</text>
+                <text x="395" y="232" text-anchor="middle" fill="#94A3B8" font-family="Fira Code, monospace" font-size="9">Linux/Windows Kernel with cgroups &amp; namespaces</text>
+
+                <!-- Push/Pull Connector -->
+                <path d="M564 134H626" stroke="#6366F1" stroke-width="3.5" class="svg-flow" />
+                <rect x="564" y="112" width="62" height="20" rx="5" fill="#4F46E5" />
+                <text x="595" y="125" text-anchor="middle" fill="#FFFFFF" font-family="Fira Code, monospace" font-weight="700" font-size="8">PUSH/PULL</text>
+
+                <!-- COLUMN 3: REGISTRY -->
+                <rect x="630" y="14" width="140" height="236" rx="16" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="2" />
+                <rect x="630" y="14" width="140" height="32" rx="14" fill="#4F46E5" />
+                <text x="700" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="13">REGISTRY</text>
+
+                <rect x="644" y="66" width="112" height="72" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.5" />
+                <text x="700" y="95" text-anchor="middle" fill="#312E81" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">☁️ Docker Hub</text>
+                <text x="700" y="113" text-anchor="middle" fill="#4338CA" font-family="Fira Code, monospace" font-size="9">Public Registry</text>
+
+                <rect x="644" y="154" width="112" height="72" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+                <text x="700" y="183" text-anchor="middle" fill="#1E293B" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="12">🔒 Private</text>
+                <text x="700" y="201" text-anchor="middle" fill="#475569" font-family="Fira Code, monospace" font-size="9">Company Registry</text>
+              </svg>
+            </div>
+
+            <!-- Concise 5-Step Flow Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-950">
+                <strong class="font-mono text-blue-700">01.</strong> Developer uses CLI or Docker Desktop.
+              </div>
+              <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950">
+                <strong class="font-mono text-sky-700">02.</strong> Client sends requests to Docker Engine.
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950">
+                <strong class="font-mono text-indigo-700">03.</strong> Engine manages images &amp; containers.
+              </div>
+              <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-950">
+                <strong class="font-mono text-purple-700">04.</strong> Images fetched locally or from Registry.
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                <strong class="font-mono text-emerald-700">05.</strong> Containers run apps in isolation.
+              </div>
+            </div>
+          </div>
+        `,
+      },
+
+      // SLIDE 6: PART 2 — DAY 1 SUMMARY & KEY TAKEAWAY
+      {
+        id: 6,
+        shortTitle: 'Slide 6: Day 1 Summary & Takeaway',
+        render: () => `
+          <div class="slide-animate flex-1 flex flex-col justify-between gap-6">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Slide 06 • Part 2: Session Recap
+                </span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mt-2">
+                  What We Learned Today
+                </h2>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-xs font-bold">
+                DAY 1 COMPLETE ✓
+              </span>
+            </div>
+
+            <!-- 5 Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="w-8 h-8 rounded-xl bg-sky-600 text-white font-mono font-bold text-sm flex items-center justify-center">1</div>
+                <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mt-3">DevOps Importance</h3>
+                <p class="text-xs text-slate-600 mt-1">Bridging Dev &amp; Ops to automate software delivery.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="w-8 h-8 rounded-xl bg-rose-600 text-white font-mono font-bold text-sm flex items-center justify-center">2</div>
+                <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mt-3">Environment Failures</h3>
+                <p class="text-xs text-slate-600 mt-1">Why missing dependencies &amp; OS differences break apps.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="w-8 h-8 rounded-xl bg-amber-600 text-white font-mono font-bold text-sm flex items-center justify-center">3</div>
+                <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mt-3">Virtualization &amp; Containers</h3>
+                <p class="text-xs text-slate-600 mt-1">Two approaches to isolating workloads on hardware.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="w-8 h-8 rounded-xl bg-purple-600 text-white font-mono font-bold text-sm flex items-center justify-center">4</div>
+                <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mt-3">VMs vs Containers</h3>
+                <p class="text-xs text-slate-600 mt-1">Heavy Guest OS per VM vs lightweight shared Host Kernel.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 sm:col-span-2 lg:col-span-1">
+                <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-mono font-bold text-sm flex items-center justify-center">5</div>
+                <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base mt-3">Docker Ecosystem</h3>
+                <p class="text-xs text-slate-600 mt-1">Client, Engine, Images, Containers &amp; Docker Hub.</p>
+              </div>
+            </div>
+
+            <!-- Key Takeaway Banner -->
+            <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-sky-50 via-blue-50 to-indigo-50 border-2 border-sky-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-blue-700 uppercase tracking-wider">
+                  🎯 Key Takeaway
+                </div>
+                <p class="font-display font-bold text-lg sm:text-2xl text-slate-900 leading-snug">
+                  "Docker helps developers package applications and dependencies into containers to achieve more consistent application environments."
+                </p>
+              </div>
+            </div>
+
+            <!-- CTA to Part 3 Interactive Quiz -->
+            <div class="p-5 rounded-3xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <div class="font-mono text-xs text-sky-400 font-bold uppercase tracking-wider">Part 3 • Live Class Q&amp;A Assessment</div>
+                <div class="font-display font-bold text-lg sm:text-xl mt-0.5">Day 1 Docker Interview Quiz (15 Practical Questions)</div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">5 Easy • 5 Medium • 5 Advanced — Click any option to reveal instant feedback!</p>
+              </div>
+              <button
+                onclick="goToSlide(7)"
+                class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-slate-950 shadow-lg transition transform hover:-translate-y-0.5"
+              >
+                <span>Start Quiz (Q1)</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `,
+      },
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE QUIZ SLIDE RENDERER (SLIDES 7 TO 21 -> Q1 TO Q15)
+    // =========================================================================
+
+    function renderQuizSlide(qIndex) {
+      const q = quizQuestions[qIndex];
+      const response = quizResponses[q.num]; // undefined if not yet clicked
+
+      // Difficulty Badge Styling
+      let badgeStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (q.level === 'Medium') badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200';
+      if (q.level === 'Advanced') badgeStyle = 'bg-purple-50 text-purple-700 border-purple-200';
+
+      // Score calculation
+      const totalAnswered = Object.keys(quizResponses).length;
+      const totalCorrect = Object.values(quizResponses).filter((r) => r.isCorrect).length;
+
+      // Build Quick-Jump Q1..Q15 Pills
+      const jumpPillsHtml = quizQuestions
+        .map((item, idx) => {
+          const slideIdx = 7 + idx;
+          const resp = quizResponses[item.num];
+          let pillClass = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+          if (resp) {
+            pillClass = resp.isCorrect
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          }
+          const activeRing = item.num === q.num ? 'ring-2 ring-offset-1 ring-blue-600 font-bold scale-105' : '';
+          return `
+            <button
+              onclick="goToSlide(${slideIdx})"
+              class="w-7 h-7 rounded-lg border font-mono text-xs transition ${pillClass} ${activeRing}"
+              title="Question ${item.num} (${item.level})"
+            >
+              ${item.num}
+            </button>
+          `;
+        })
+        .join('');
+
+      // Build Answer Options with Exact Green / Red + Pointer Logic
+      const optionsHtml = q.options
+        .map((opt) => {
+          const isOptionCorrect = q.correct.includes(opt.key);
+          const isAnswered = Boolean(response);
+          const isClicked = isAnswered && response.clickedKey === opt.key;
+
+          let cardClasses =
+            'bg-white hover:bg-sky-50/70 border-slate-200 hover:border-sky-400 text-slate-800 cursor-pointer shadow-sm';
+          let keyBadgeClasses = 'bg-slate-100 text-slate-700 border-slate-200';
+          let statusTagHtml = '';
+
+          if (isAnswered) {
+            if (isOptionCorrect) {
+              // ALWAYS highlight the right answer(s) in bright Emerald Green!
+              cardClasses =
+                'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500/25 shadow-md cursor-default';
+              keyBadgeClasses = 'bg-emerald-600 text-white border-emerald-600';
+
+              if (isClicked) {
+                statusTagHtml = `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white font-mono text-xs font-bold shrink-0">
+                    ✓ Correct!
+                  </span>
+                `;
+              } else {
+                // Point directly to the correct answer when user picked wrong (or show co-correct option on multi-select)
+                const pointerLabel = response.isCorrect ? '✓ Also Correct' : '👈 Correct Answer';
+                statusTagHtml = `
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white font-mono text-xs font-bold shrink-0 animate-point-left">
+                    ${pointerLabel}
+                  </span>
+                `;
+              }
+            } else if (isClicked && !isOptionCorrect) {
+              // Highlight wrong clicked choice in bright Coral Red!
+              cardClasses =
+                'bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-500/25 shadow-md cursor-default';
+              keyBadgeClasses = 'bg-rose-600 text-white border-rose-600';
+              statusTagHtml = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white font-mono text-xs font-bold shrink-0">
+                  ✗ Incorrect
+                </span>
+              `;
+            } else {
+              // Unselected wrong options fade subtly for focus
+              cardClasses = 'bg-slate-50/60 border-slate-200/70 text-slate-400 opacity-70 cursor-default';
+              keyBadgeClasses = 'bg-slate-100 text-slate-400 border-slate-200';
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="handleQuizAnswer(${q.num}, '${opt.key}')"
+              ${isAnswered ? 'disabled' : ''}
+              class="w-full text-left p-4 sm:p-4.5 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between gap-4 ${cardClasses}"
+            >
+              <div class="flex items-center gap-3.5">
+                <span class="w-9 h-9 rounded-xl border font-mono font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${keyBadgeClasses}">
+                  ${opt.key}
+                </span>
+                <span class="font-medium text-sm sm:text-lg leading-snug">
+                  ${opt.text}
+                </span>
+              </div>
+              ${statusTagHtml}
+            </button>
+          `;
+        })
+        .join('');
+
+      // Explanation Banner (shown immediately after clicking any option)
+      const explanationHtml = response
+        ? `
+          <div class="slide-animate mt-4 p-4 sm:p-5 rounded-2xl border-2 ${
+            response.isCorrect
+              ? 'bg-emerald-50/90 border-emerald-300 text-emerald-950'
+              : 'bg-blue-50/90 border-blue-300 text-slate-900'
+          } flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider ${
+                response.isCorrect ? 'text-emerald-700' : 'text-blue-700'
+              }">
+                <span>${response.isCorrect ? '🎉 Spot On!' : '💡 Interview Takeaway'}</span>
+                <span>•</span>
+                <span>Correct Answer: ${q.correct.join(' & ')}</span>
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed text-slate-800">
+                ${q.explanation}
+              </p>
+            </div>
+            <button
+              onclick="resetQuizQuestion(${q.num})"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-mono text-xs font-semibold transition"
+            >
+              ↺ Reset Q${q.num}
+            </button>
+          </div>
+        `
+        : `
+          <div class="mt-3 flex items-center justify-between text-xs text-slate-400 font-mono">
+            <span>👆 Click any choice above to check answer live with your class</span>
+            ${q.multi ? '<span class="text-indigo-600 font-bold">Note: Multi-select question (2 correct choices)</span>' : ''}
+          </div>
+        `;
+
+      return `
+        <div class="slide-animate flex-1 flex flex-col justify-between gap-4">
+          <!-- Top Quiz Bar: Difficulty Badge + Q1-Q15 Progress Pills + Live Score -->
+          <div class="space-y-3 border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono text-xs font-bold">
+                  QUESTION ${q.num} OF 15
+                </span>
+                <span class="px-3 py-1 rounded-xl border font-mono text-xs font-bold ${badgeStyle}">
+                  ${q.section}
+                </span>
+                ${
+                  q.multi
+                    ? '<span class="px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-800 border border-indigo-200 font-mono text-xs font-bold">Select All That Apply</span>'
+                    : ''
+                }
+              </div>
+
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <span class="px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                  Class Score: <strong class="text-emerald-600">${totalCorrect}</strong> / ${totalAnswered}
+                </span>
+              </div>
+            </div>
+
+            <!-- Quick Question Switcher Strip -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              ${jumpPillsHtml}
+            </div>
+          </div>
+
+          <!-- Question Prompt -->
+          <div class="py-1">
+            <h2 class="font-display font-bold text-xl sm:text-2xl lg:text-[26px] text-slate-900 leading-snug">
+              <span class="text-sky-600 mr-1">Q${q.num}.</span> ${q.question}
+            </h2>
+          </div>
+
+          <!-- Interactive Options List -->
+          <div class="grid grid-cols-1 gap-3">
+            ${optionsHtml}
+          </div>
+
+          <!-- Dynamic Explanation / Prompt Footer -->
+          <div>
+            ${explanationHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. INTERACTION & NAVIGATION CONTROLLERS
+    // =========================================================================
+
+    const totalSlides = lessonSlides.length + quizQuestions.length; // 7 + 15 = 22
+
+    function handleQuizAnswer(qNum, clickedKey) {
+      if (quizResponses[qNum]) return; // Already answered
+      const question = quizQuestions.find((item) => item.num === qNum);
+      if (!question) return;
+
+      const isCorrect = question.correct.includes(clickedKey);
+      quizResponses[qNum] = { clickedKey, isCorrect };
+      renderCurrentSlide();
+    }
+
+    function resetQuizQuestion(qNum) {
+      delete quizResponses[qNum];
+      renderCurrentSlide();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlideIndex = index;
+      renderCurrentSlide();
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < totalSlides - 1) {
+        currentSlideIndex++;
+        renderCurrentSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        currentSlideIndex--;
+        renderCurrentSlide();
+      }
+    }
+
+    function renderCurrentSlide() {
+      const stage = document.getElementById('slide-stage');
+      let titleText = '';
+
+      if (currentSlideIndex < lessonSlides.length) {
+        stage.innerHTML = lessonSlides[currentSlideIndex].render();
+        titleText = lessonSlides[currentSlideIndex].shortTitle;
+      } else {
+        const qIndex = currentSlideIndex - lessonSlides.length;
+        stage.innerHTML = renderQuizSlide(qIndex);
+        const q = quizQuestions[qIndex];
+        titleText = `Quiz Q${q.num} (${q.level}): ${q.concept}`;
+      }
+
+      // Update Header Counter & Progress Bar
+      document.getElementById('header-slide-counter').textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
+      const progressPct = ((currentSlideIndex + 1) / totalSlides) * 100;
+      document.getElementById('top-progress-bar').style.width = `${progressPct}%`;
+
+      // Update Footer Title & Prev/Next States
+      document.getElementById('footer-slide-title').textContent = titleText;
+      document.getElementById('btn-prev').disabled = currentSlideIndex === 0;
+      document.getElementById('btn-next').disabled = currentSlideIndex === totalSlides - 1;
+      document.getElementById('btn-next-label').textContent =
+        currentSlideIndex === 6
+          ? 'Start Quiz (Q1)'
+          : currentSlideIndex === totalSlides - 1
+          ? 'End of Session'
+          : 'Next';
+
+      // Update Top Section Pill Highlight
+      const tabConcepts = document.getElementById('nav-tab-concepts');
+      const tabSummary = document.getElementById('nav-tab-summary');
+      const tabQuiz = document.getElementById('nav-tab-quiz');
+
+      [tabConcepts, tabSummary, tabQuiz].forEach((el) => {
+        el.className = 'px-3 py-1.5 rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      const activeClass = 'px-3 py-1.5 rounded-lg transition-all bg-white text-blue-700 shadow-sm font-bold';
+      if (currentSlideIndex >= 1 && currentSlideIndex <= 5) {
+        tabConcepts.className = activeClass;
+      } else if (currentSlideIndex === 6) {
+        tabSummary.className = activeClass;
+      } else if (currentSlideIndex >= 7) {
+        tabQuiz.className = activeClass;
+      }
+    }
+
+    // Slide Overview Drawer
+    function toggleSlideDrawer() {
+      const modal = document.getElementById('slide-drawer-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        populateSlideDrawer();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function populateSlideDrawer() {
+      const grid = document.getElementById('slide-drawer-grid');
+      const cards = [];
+
+      lessonSlides.forEach((s, idx) => {
+        const isCurrent = idx === currentSlideIndex;
+        cards.push(`
+          <button
+            onclick="goToSlide(${idx}); toggleSlideDrawer();"
+            class="text-left p-3.5 rounded-2xl border transition ${
+              isCurrent
+                ? 'bg-sky-50 border-sky-500 ring-2 ring-sky-500/20'
+                : 'bg-white hover:bg-slate-50 border-slate-200'
+            }"
+          >
+            <div class="font-mono text-[11px] font-bold text-sky-600">SLIDE ${idx + 1}</div>
+            <div class="font-display font-bold text-sm text-slate-900 mt-0.5">${s.shortTitle}</div>
+          </button>
+        `);
+      });
+
+      quizQuestions.forEach((q, idx) => {
+        const slideIdx = 7 + idx;
+        const isCurrent = slideIdx === currentSlideIndex;
+        const resp = quizResponses[q.num];
+        cards.push(`
+          <button
+            onclick="goToSlide(${slideIdx}); toggleSlideDrawer();"
+            class="text-left p-3.5 rounded-2xl border transition ${
+              isCurrent
+                ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-500/20'
+                : 'bg-white hover:bg-slate-50 border-slate-200'
+            }"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-indigo-600">QUIZ Q${q.num} • ${q.level.toUpperCase()}</span>
+              ${
+                resp
+                  ? `<span class="text-[11px] font-mono font-bold ${
+                      resp.isCorrect ? 'text-emerald-600' : 'text-rose-600'
+                    }">${resp.isCorrect ? '✓' : '✗'}</span>`
+                  : ''
+              }
+            </div>
+            <div class="font-semibold text-xs text-slate-800 mt-1 line-clamp-2">${q.question}</div>
+          </button>
+        `);
+      });
+
+      grid.innerHTML = cards.join('');
+    }
+
+    // Trainer Answer Key Modal
+    function toggleTrainerModal() {
+      const modal = document.getElementById('trainer-key-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        const tbody = document.getElementById('trainer-key-tbody');
+        tbody.innerHTML = quizQuestions
+          .map(
+            (q) => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">Q${q.num}</td>
+              <td class="py-2.5 px-4 font-mono text-xs text-slate-600">${q.level}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">${q.correct.join(', ')}</td>
+              <td class="py-2.5 px-4 text-slate-700">${q.concept}</td>
+            </tr>
+          `
+          )
+          .join('');
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    // Fullscreen Toggle for Google Meet
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    // Keyboard Arrow Navigation
+    document.addEventListener('keydown', (e) => {
+      // Ignore if modal is open
+      const drawerOpen = !document.getElementById('slide-drawer-modal').classList.contains('hidden');
+      const trainerOpen = !document.getElementById('trainer-key-modal').classList.contains('hidden');
+      if (drawerOpen || trainerOpen) {
+        if (e.key === 'Escape') {
+          document.getElementById('slide-drawer-modal').classList.add('hidden');
+          document.getElementById('trainer-key-modal').classList.add('hidden');
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
+    // Initialize first slide on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentSlide();
+    });
+  </script>
+</body>
+</html>
